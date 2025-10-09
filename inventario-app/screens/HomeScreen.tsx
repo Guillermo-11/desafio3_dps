@@ -1,10 +1,9 @@
-// screens/HomeScreen.tsx
 import React, { useEffect, useState } from "react";
-import { View, Text, FlatList, StyleSheet, ActivityIndicator } from "react-native";
+import { View, Text, FlatList, StyleSheet, ActivityIndicator, Alert, Button } from "react-native";
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { useRouter } from 'expo-router';
 import axios from "axios";
-
-// Pega aquí el token que obtuviste de /login
-const TOKEN = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VybmFtZSI6ImFkbWluIiwiaWF0IjoxNzU5ODE5MjIxLCJleHAiOjE3NTk4MjY0MjF9.gzz6VZMZBv0T0qNNZXHE81W7uo3fNy5UBCkDX0W1pwk"; 
+import { useCameraPermissions } from "expo-camera";  // Importa el hook de permisos
 
 interface Producto {
   id: string;
@@ -16,24 +15,50 @@ export default function HomeScreen() {
   const [productos, setProductos] = useState<Producto[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [permissions, requestPermission] = useCameraPermissions(); // Hook para permisos de la cámara
+  const router = useRouter();
 
   useEffect(() => {
-    axios
-      .get("http://192.168.3.11:3000/productos", {
-        headers: { Authorization: `Bearer ${TOKEN}` },
-      })
-      .then((res) => {
+    const fetchProductos = async () => {
+      try {
+        const token = await AsyncStorage.getItem('token');
+        if (!token) {
+          router.replace('/login');
+          return;
+        }
+        const res = await axios.get("http://192.168.1.191:3000/productos", {
+          headers: { Authorization: `Bearer ${token}` },
+        });
         setProductos(res.data);
+      } catch (err: any) {
+        console.log("Error Axios: ", err.message);
+        setError(err.message || 'Error desconocido');
+      } finally {
         setLoading(false);
-      })
-      .catch((err) => {
-        console.log("Error Axios:", err.message);
-        setError(err.message);
-        setLoading(false);
-      });
+      }
+    };
+    fetchProductos();
   }, []);
 
+  // Función para pedir permisos de la cámara antes de navegar
+  const handleScanButtonPress = async () => {
+    if (permissions?.granted) {
+      router.push("./scan");
+    } else {
+      const permissionResponse = await requestPermission();
+      if (permissionResponse.granted) {
+        router.push("./scan");
+      } else {
+        Alert.alert(
+          "Permiso requerido",
+          "Para escanear el código QR necesitamos acceso a tu cámara."
+        );
+      }
+    }
+  };
+
   if (loading) return <ActivityIndicator style={styles.center} size="large" />;
+
   if (error)
     return (
       <View style={styles.center}>
@@ -53,6 +78,11 @@ export default function HomeScreen() {
             <Text style={styles.qty}>Cantidad: {item.cantidad}</Text>
           </View>
         )}
+      />
+
+      <Button
+        title="Escanear código QR"
+        onPress={handleScanButtonPress}
       />
     </View>
   );

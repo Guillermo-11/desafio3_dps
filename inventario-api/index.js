@@ -10,7 +10,7 @@ app.use(bodyParser.json());
 const JWT_SECRET = 'TU_SECRETO_SUPER_SEGURO';
 const TOKEN_EXPIRY = '2h';
 
-const userDB = { username: 'admin', password: 'password123' };
+const userDB = { username: 'Admin', password: '1234Pass' };
 
 let productos = [
   { id: 'P001', nombre: 'Cafetera Espresso', cantidad: 12 },
@@ -22,8 +22,11 @@ function authenticateToken(req, res, next) {
   const authHeader = req.headers['authorization'];
   if (!authHeader) return res.status(401).json({ error: 'Token no proporcionado' });
   const token = authHeader.split(' ')[1];
+
   jwt.verify(token, JWT_SECRET, (err, user) => {
-    if (err) return res.status(403).json({ error: 'Token inválido' });
+    if (err) {
+      return res.status(403).json({ error: 'Token inválido' });
+    }
     req.user = user;
     next();
   });
@@ -52,6 +55,9 @@ app.put('/productos/:id', authenticateToken, (req, res) => {
   if (prodIndex === -1) return res.status(404).json({ error: 'Producto no encontrado' });
   if (typeof cantidad !== 'number' || !Number.isInteger(cantidad)) {
     return res.status(400).json({ error: 'La cantidad debe ser un entero' });
+  }
+  if (cantidad < 0) {
+    return res.status(400).json({ error: 'La cantidad no puede ser negativa' });
   }
   productos[prodIndex].cantidad = cantidad;
   res.json(productos[prodIndex]);

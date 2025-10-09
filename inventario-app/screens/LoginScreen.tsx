@@ -1,17 +1,56 @@
 import { View, Text, TextInput, Button, Alert } from 'react-native';
 import { useState } from 'react';
 import { useRouter } from 'expo-router';
+import axios from 'axios';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
 export default function LoginScreen() {
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
+  const [cargando, setCargando] = useState(false);
   const router = useRouter();
 
-  const handleLogin = () => {
-    if (username === 'admin' && password === '123') {
-      router.push('/home');
-    } else {
+  const handleLogin = async () => {
+    setCargando(true);
+
+    // try {
+    //   const response = await axios.post('http://192.168.1.191:3000/login', {
+    //     username: username,
+    //     password: password
+    //   }, {
+    //     headers: {
+    //       'Content-Type': 'application/json'
+    //     }
+    //   });
+
+    //   const { token } = response.data;
+
+    //   if (token) {
+    //     localStorage.setItem('token', token);
+    //     router.push('/home');
+    //   }
+    // } catch (error) {
+    //   Alert.alert('Error', 'Usuario o contraseña incorrecta');
+    // } finally {
+    //   setCargando(false);
+    // }
+
+    try {
+      const response = await axios.post('http://192.168.1.191:3000/login', {
+        username: username,
+        password: password
+      });
+
+      const { token } = response.data;
+
+      if (token) {
+        await AsyncStorage.setItem('token', token);
+        router.push('./home');
+      }
+    } catch (error) {
       Alert.alert('Error', 'Usuario o contraseña incorrecta');
+    } finally {
+      setCargando(false); // Oculta el estado de carga
     }
   };
 
@@ -30,7 +69,11 @@ export default function LoginScreen() {
         secureTextEntry
         style={{ borderWidth: 1, marginBottom: 20, padding: 5 }}
       />
-      <Button title="Iniciar Sesión" onPress={handleLogin} />
+      <Button
+        title={cargando ? 'Cargando...' : 'Iniciar Sesión'}
+        onPress={handleLogin}
+        disabled={cargando}
+      />
     </View>
   );
 }

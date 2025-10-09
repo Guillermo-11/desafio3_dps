@@ -3,7 +3,8 @@ import { View, Text, FlatList, StyleSheet, ActivityIndicator, Alert, Button } fr
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useRouter } from 'expo-router';
 import axios from "axios";
-import { useCameraPermissions } from "expo-camera";  // Importa el hook de permisos
+import { API_URL } from "../config/config";
+import { useCameraPermissions } from "expo-camera";
 
 interface Producto {
   id: string;
@@ -15,7 +16,7 @@ export default function HomeScreen() {
   const [productos, setProductos] = useState<Producto[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [permissions, requestPermission] = useCameraPermissions(); // Hook para permisos de la cámara
+  const [permissions, requestPermission] = useCameraPermissions(); 
   const router = useRouter();
 
   useEffect(() => {
@@ -26,7 +27,7 @@ export default function HomeScreen() {
           router.replace('/login');
           return;
         }
-        const res = await axios.get("http://192.168.1.191:3000/productos", {
+        const res = await axios.get(`${API_URL}/productos`, {
           headers: { Authorization: `Bearer ${token}` },
         });
         setProductos(res.data);

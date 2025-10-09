@@ -15,7 +15,16 @@ const userDB = { username: 'Admin', password: '1234Pass' };
 let productos = [
   { id: 'P001', nombre: 'Cafetera Espresso', cantidad: 12 },
   { id: 'P002', nombre: 'Altavoz Bluetooth', cantidad: 5 },
-  { id: 'P003', nombre: 'Taza de Cerámica', cantidad: 50 }
+  { id: 'P003', nombre: 'Taza de Cerámica', cantidad: 50 },
+  { id: 'P004', nombre: 'Auriculares Inalámbricos', cantidad: 20 },
+  { id: 'P005', nombre: 'Teclado Mecánico', cantidad: 15 },
+  { id: 'P006', nombre: 'Reloj Inteligente', cantidad: 8 },
+  { id: 'P007', nombre: 'Mochila de Viaje', cantidad: 30 },
+  { id: 'P008', nombre: 'Lámpara LED', cantidad: 25 },
+  { id: 'P009', nombre: 'Estuche para Laptop', cantidad: 18 },
+  { id: 'P010', nombre: 'Cargador Solar', cantidad: 12 },
+  { id: 'P011', nombre: 'Batería Externa', cantidad: 40 },
+  { id: 'P012', nombre: 'Soporte para Teléfono', cantidad: 60 }
 ];
 
 function authenticateToken(req, res, next) {

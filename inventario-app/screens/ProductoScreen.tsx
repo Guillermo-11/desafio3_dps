@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import { View, Text, Button, StyleSheet, Alert } from "react-native";
 import { useRouter } from "expo-router";
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { API_URL } from "../config/config";
 import axios from "axios";
 
 export default function ProductDetailScreen() {
@@ -17,7 +18,7 @@ export default function ProductDetailScreen() {
           Alert.alert("Error", "Faltan datos para consultar el producto.");
           return;
         }
-        const response = await axios.get(`http://192.168.1.191:3000/productos/${id}`, {
+        const response = await axios.get(`${API_URL}/productos/${id}`, {
           headers: { Authorization: `Bearer ${token}` },
         });
         setProduct(response.data);  // Almacenar el producto en el estado
@@ -45,7 +46,7 @@ export default function ProductDetailScreen() {
         }
         // Realizamos una petición PUT para actualizar el stock
         const response = await axios.put(
-          `http://192.168.1.191:3000/productos/${product.id}`,
+          `${API_URL}/productos/${product.id}`,
           { cantidad: updatedQuantity },
           { headers: { Authorization: `Bearer ${token}` } }
         );
@@ -73,8 +74,10 @@ export default function ProductDetailScreen() {
     <View style={styles.container}>
       <Text style={styles.title}>{product.nombre}</Text>
       <Text style={styles.productText}>Cantidad en stock: {product.cantidad}</Text>
-      <Button title="Disminuir Stock" onPress={handleDecreaseStock} />
-      <Button title="Regresar a Home" onPress={handleGoBack} />
+      <View style={{ flexDirection: "column", justifyContent: "space-between", width: "80%" }}>
+        <Button title="Disminuir Stock" onPress={handleDecreaseStock}/>
+        <Button title="Regresar a Home" onPress={handleGoBack} />
+      </View>
     </View>
   );
 }

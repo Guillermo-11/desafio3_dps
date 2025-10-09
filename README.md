@@ -16,4 +16,6 @@ Para probar el funcionamiento de la App, se deben seguir los siguientes pasos:
 
 7. Hacer uso de la App.
 
-Aviso: Si no se visualizan los input de usuario y/o contraseña y se visualiza el fondo de color negro, cambiar el tema del dispositivo a claro.
+Avisos: 
+- Si no se visualizan los input de usuario y/o contraseña y se visualiza el fondo de color negro, cambiar el tema del dispositivo a claro.
+- Los códigos QR con los Id de los productos, se encuentran en la carpeta "Códigos QR"
